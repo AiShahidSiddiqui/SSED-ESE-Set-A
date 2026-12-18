@@ -21,3 +21,20 @@ scrape_configs:
     - namespace
     regex: bookstore
     action: keep
+
+  - source_labels: [__name__]
+    regex: container_cpu_usage_seconds_total
+    action: drop
+- job_name: kubelet-resource
+  metrics_path: /metrics/resource
+  scheme: https
+  authorization:
+    credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+  tls_config:
+    insecure_skip_verify: true
+  static_configs:
+  - targets: ['__NODE_IP__:10250']
+  metric_relabel_configs:
+  - source_labels: [namespace, __name__]
+    regex: 'bookstore;container_cpu_usage_seconds_total'
+    action: keep
